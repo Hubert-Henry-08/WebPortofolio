@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Professional Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin Specific Styles */
+        .admin-nav {
+            background: #fff;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .admin-nav button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            border-bottom: 2px solid transparent;
+        }
+        .admin-nav button.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+        .tab-content { display: none; padding: 20px; }
+        .tab-content.active { display: block; }
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .project-card-admin {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .project-card-admin img { width: 100%; height: 150px; object-fit: cover; }
+        .project-card-admin .actions { padding: 10px; display: flex; justify-content: space-between; }
+        .delete-btn { color: #dc3545; cursor: pointer; }
+    </style>
+</head>
+<body style="background: #f8fafc;">
+
+    <!-- Login Form (Hidden by default, shown via JS if not logged in) -->
+    <div id="login-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 2rem; border-radius: 10px; width: 300px; text-align: center;">
+            <h2>Admin Login</h2>
+            <p style="color: #666; font-size: 0.9rem;">Default: admin / admin123</p>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Username" style="margin: 10px 0; width: 100%; padding: 8px;" required>
+                <input type="password" id="password" placeholder="Password" style="margin: 10px 0; width: 100%; padding: 8px;" required>
+                <button type="submit" class="btn" style="width: 100%;">Login</button>
+            </form>
+            <p id="login-error" style="color: red; margin-top: 10px; font-size: 0.8rem;"></p>
+        </div>
+    </div>
+
+    <!-- Admin Content -->
+    <nav style="display: flex; justify-content: space-between; padding: 1rem 2rem; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+        <div class="logo">Admin<span style="color: var(--primary-color);">Panel</span></div>
+        <button id="logout-btn" class="btn" style="background: #dc3545;">Logout</button>
+    </nav>
+
+    <div class="admin-nav">
+        <button class="tab-btn active" data-tab="profile">Profil</button>
+        <button class="tab-btn" data-tab="education">Pendidikan</button>
+        <button class="tab-btn" data-tab="projects">Proyek</button>
+    </div>
+
+    <main class="container">
+        
+        <!-- Tab: Profil -->
+        <div id="profile" class="tab-content active">
+            <h2>Edit Profil</h2>
+            <form id="profile-form" style="max-width: 500px; margin: 20px auto;">
+                <label>Nama Lengkap</label>
+                <input type="text" id="p-name" required>
+                
+                <label>Role / Pekerjaan</label>
+                <input type="text" id="p-role" required>
+                
+                <label>Bio Singkat</label>
+                <textarea id="p-bio" rows="4" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;"></textarea>
+                
+                <button type="submit" class="btn" style="margin-top: 20px;">Simpan Perubahan</button>
+            </form>
+            
+            <hr style="margin: 30px 0;">
+            <h3>Update Foto Profil</h3>
+            <form id="photo-form" style="max-width: 500px; margin: 20px auto;">
+                <input type="file" id="p-photo" accept="image/*" required>
+                <button type="submit" class="btn">Upload Foto</button>
+            </form>
+        </div>
+
+        <!-- Tab: Pendidikan -->
+        <div id="education" class="tab-content">
+            <h2>Manajemen Pendidikan</h2>
+            <form id="add-edu-form" style="background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="text" id="e-level" placeholder="Jenjang (ex: SMK)" required>
+                    <input type="text" id="e-school" placeholder="Nama Sekolah" required>
+                    <input type="text" id="e-start" placeholder="Tahun Masuk" required>
+                    <input type="text" id="e-end" placeholder="Tahun Lulus" required>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 10px;">+ Tambah Pendidikan</button>
+            </form>
+            <ul id="edu-list" style="list-style: none; padding: 0;"></ul>
+        </div>
+
+        <!-- Tab: Proyek -->
+        <div id="projects" class="tab-content">
+            <h2>Manajemen Proyek</h2>
+            <form id="add-project-form" style="background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <input type="text" id="proj-title" placeholder="Judul Proyek" required style="margin-bottom: 10px;">
+                <textarea id="proj-desc" placeholder="Deskripsi Singkat" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc;"></textarea>
+                <input type="text" id="proj-link" placeholder="Link Demo / GitHub" style="margin-bottom: 10px;">
+                <label>Gambar Proyek:</label>
+                <input type="file" id="proj-img" accept="image/*" required style="margin-bottom: 10px;">
+                <button type="submit" class="btn">+ Tambah Proyek</button>
+            </form>
+            <div id="project-list" class="project-grid"></div>
+        </div>
+
+    </main>
+
+    <script>
+        // === AUTH CHECK ===
+        fetch('/api/auth/check')
+            .then(res => res.json())
+            .then(data => {
+                if (data.loggedin) {
+                    document.getElementById('login-overlay').style.display = 'none';
+                    loadAllData();
+                } else {
+                    document.getElementById('login-overlay').style.display = 'flex';
+                }
+            });
+
+        // === LOGIN ===
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert('Login Berhasil!');
+                    document.getElementById('login-overlay').style.display = 'none';
+                    loadAllData();
+                } else {
+                    errorDiv.innerText = data.message || 'Login Gagal';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Tidak dapat terhubung ke server. Pastikan server.js sudah dijalankan.');
+            }
+        });
+
+        // === LOGOUT ===
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            fetch('/api/auth/logout', { method: 'POST' }).then(() => location.reload());
+        });
+
+        // === TAB SYSTEM ===
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // === LOAD DATA ===
+        function loadAllData() {
+            loadProfile();
+            loadEducation();
+            loadProjects();
+        }
+
+        // --- PROFILE LOGIC ---
+        function loadProfile() {
+            fetch('/api/profile').then(res => res.json()).then(data => {
+                document.getElementById('p-name').value = data.name;
+                document.getElementById('p-role').value = data.role || '';
+                document.getElementById('p-bio').value = data.bio || '';
+            });
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('p-name').value,
+                role: document.getElementById('p-role').value,
+                bio: document.getElementById('p-bio').value
+            };
+            fetch('/api/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => alert('Profil tersimpan!'));
+        });
+
+        document.getElementById('photo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('photo', document.getElementById('p-photo').files[0]);
+            
+            fetch('/api/profile/upload', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(() => alert('Foto profil berhasil diupload!'));
+        });
+
+        // --- EDUCATION LOGIC ---
+        function loadEducation() {
+            fetch('/api/education').then(res => res.json()).then(data => {
+                const list = document.getElementById('edu-list');
+                list.innerHTML = '';
+                data.forEach(item => {
+                    const li = document.createElement('li');
+                    li.style.background = '#fff';
+                    li.style.padding = '10px';
+                    li.style.marginBottom = '10px';
+                    li.style.borderRadius = '5px';
+                    li.innerHTML = `
+                        <strong>${item.level}</strong> - ${item.school_name} (${item.year_start} - ${item.year_end})
+                        <button onclick="deleteEdu(${item.id})" style="float: right; color: red; border: none; background: none; cursor: pointer;">Hapus</button>
+                    `;
+                    list.appendChild(li);
+                });
+            });
+        }
+
+        document.getElementById('add-edu-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                level: document.getElementById('e-level').value,
+                school_name: document.getElementById('e-school').value,
+                year_start: document.getElementById('e-start').value,
+                year_end: document.getElementById('e-end').value
+            };
+            fetch('/api/education', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => {
+                e.target.reset();
+                loadEducation();
+            });
+        });
+
+        window.deleteEdu = (id) => {
+            if(confirm('Hapus data ini?')) {
+                fetch(`/api/education/${id}`, { method: 'DELETE' }).then(() => loadEducation());
+            }
+        };
+
+        // --- PROJECT LOGIC ---
+        function loadProjects() {
+            fetch('/api/projects').then(res => res.json()).then(data => {
+                const grid = document.getElementById('project-list');
+                grid.innerHTML = '';
+                data.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'project-card-admin';
+                    card.innerHTML = `
+                        <img src="${p.image_url}" alt="${p.title}">
+                        <div class="actions">
+                            <b>${p.title}</b>
+                            <span class="delete-btn" onclick="deleteProject(${p.id})"><i class="fas fa-trash"></i></span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        document.getElementById('add-project-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('title', document.getElementById('proj-title').value);
+            formData.append('description', document.getElementById('proj-desc').value);
+            formData.append('link', document.getElementById('proj-link').value);
+            formData.append('image', document.getElementById('proj-img').files[0]);
+
+            fetch('/api/projects', { method: 'POST', body: formData })
+                .then(() => {
+                    alert('Proyek ditambahkan!');
+                    e.target.reset();
+                    loadProjects();
+                });
+        });
+
+        window.deleteProject = (id) => {
+            if(confirm('Hapus proyek ini?')) {
+                fetch(`/api/projects/${id}`, { method: 'DELETE' }).then(() => loadProjects());
+            }
+        };
+
+    </script>
+</body>
+</html>

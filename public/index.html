@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="container nav-content">
+            <div class="logo">Porto<span style="color: var(--text-main);">folio</span></div>
+            <div class="nav-links">
+                <a href="#projects" class="btn" style="background: none; color: var(--text-main); border: none;">Proyek</a>
+                <a href="#education" class="btn" style="background: none; color: var(--text-main); border: none;">Pendidikan</a>
+                <a href="admin.html" class="btn" style="padding: 0.5rem 1.2rem; font-size: 0.8rem;">
+                    <i class="fas fa-lock"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <img src="uploads/default-profile.png" id="profile-img" alt="Profile" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; border: 5px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h1 id="hero-name">Memuat...</h1>
+            <p id="hero-role" style="font-size: 1.5rem; font-weight: 300; color: var(--primary-color);">Web Developer</p>
+            <p id="hero-bio" style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">...</p>
+            
+            <div>
+                <a href="#projects" class="btn"><i class="fas fa-code"></i> Lihat Proyek</a>
+                <a href="#contact" class="btn" style="background: white; color: var(--primary-color); border: 1px solid var(--primary-color);">
+                    <i class="fas fa-envelope"></i> Hubungi Saya
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Education Section -->
+        <section id="education" style="padding: 80px 0;">
+            <div class="section-title">
+                <h2>Riwayat Pendidikan</h2>
+            </div>
+            <div class="timeline" id="education-timeline">
+                <!-- Loaded via JS -->
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" style="padding: 80px 0; background: #f8fafc; margin: 0 -2rem; padding: 80px 2rem;">
+            <div class="section-title">
+                <h2>Proyek Terbaru</h2>
+                <p>Karya terbaik yang pernah saya buat.</p>
+            </div>
+            
+            <div id="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px;">
+                <!-- Loaded via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer style="background: #1e293b; color: white; padding: 50px 0; text-align: center;">
+        <p>&copy; 2026 Professional Portfolio. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Fetch Profile
+        fetch('/api/profile')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('hero-name').innerText = data.name;
+                document.getElementById('hero-role').innerText = data.role;
+                document.getElementById('hero-bio').innerText = data.bio;
+                if(data.photo_url) document.getElementById('profile-img').src = data.photo_url;
+            });
+
+        // Fetch Education
+        fetch('/api/education')
+            .then(res => res.json())
+            .then(data => {
+                const timeline = document.getElementById('education-timeline');
+                timeline.innerHTML = '';
+                data.forEach((item, index) => {
+                    const side = index % 2 === 0 ? 'left' : 'right';
+                    const div = document.createElement('div');
+                    div.className = `timeline-item ${side}`;
+                    div.innerHTML = `
+                        <div class="content">
+                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">${item.year_start} - ${item.year_end}</span>
+                            <h3>${item.school_name}</h3>
+                            <p>${item.level}</p>
+                        </div>
+                    `;
+                    timeline.appendChild(div);
+                });
+            });
+
+        // Fetch Projects
+        fetch('/api/projects')
+            .then(res => res.json())
+            .then(data => {
+                const grid = document.getElementById('projects-grid');
+                grid.innerHTML = '';
+                data.forEach(p => {
+                    const card = document.createElement('div');
+                    card.style.background = 'white';
+                    card.style.borderRadius = '15px';
+                    card.style.overflow = 'hidden';
+                    card.style.boxShadow = '0 5px 15px rgba(0,0,0,0.05)';
+                    card.style.transition = 'transform 0.3s';
+                    
+                    card.innerHTML = `
+                        <img src="${p.image_url}" style="width: 100%; height: 200px; object-fit: cover;">
+                        <div style="padding: 20px;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-main);">${p.title}</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">${p.description}</p>
+                            <a href="${p.link}" target="_blank" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Lihat Detail →</a>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+    </script>
+</body>
+</html>
